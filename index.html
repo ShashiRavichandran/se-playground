@@ -11,7 +11,8 @@ iframe{width:100%;border:2px solid #2a9d8f;border-radius:8px;background:#fff}
 </style></head><body>
 <header><b>Smart Execution playground – all actions, DOM + shadow DOM + iframes</b></header>
 <main>
-<p>Every action's elements, repeated in 6 contexts. The <b>same element ids</b> are used in every context (e.g. <code>#pg-click</code>); only the way you reach them changes.
+<p>Every action's elements, repeated in 6 contexts. Element ids are <b>unique per context</b>: <code>#pg-&lt;ctx&gt;-&lt;name&gt;</code> with ctx = <code>main</code>, <code>shadow</code>, <code>iframe</code>, <code>nested</code>, <code>ifshadow</code>, <code>shadowif</code> (e.g. <code>#pg-main-click</code>, <code>#pg-shadow-click</code>).
+Under every element a green <b>status</b> (<code>#pg-&lt;ctx&gt;-&lt;name&gt;-status</code>) shows that element's last event and how many times it happened, e.g. <code>click x1</code>, <code>dblclick x1</code>, <code>submit x1</code>; for fields it shows the value.
 Counters and a log are shown in each context.</p>
 <p class="conds"><b>Condition</b> (applies to every context):
 <a href="?">none</a>
@@ -25,29 +26,29 @@ Counters and a log are shown in each context.</p>
 
 <table>
 <tr><th>#</th><th>Context</th><th>How to reach the element (e.g. Click button)</th></tr>
-<tr><td>1</td><td>Main DOM</td><td><code>#pg-click</code></td></tr>
-<tr><td>2</td><td>Shadow DOM (open)</td><td>shadow host <code>#pg-shadow-host</code> → <code>#pg-click</code></td></tr>
-<tr><td>3</td><td>iframe</td><td>frame <code>#pg-frame</code> → <code>#pg-click</code></td></tr>
-<tr><td>4</td><td>Nested iframe</td><td>frame <code>#pg-frame-outer</code> → frame <code>#pg-frame-inner</code> → <code>#pg-click</code></td></tr>
-<tr><td>5</td><td>Shadow DOM inside an iframe</td><td>frame <code>#pg-frame-shadow</code> → shadow host <code>#pg-shadow-host</code> → <code>#pg-click</code></td></tr>
-<tr><td>6</td><td>iframe inside a shadow DOM</td><td>shadow host <code>#pg-shadow-frame-host</code> → frame <code>#pg-frame-in-shadow</code> → <code>#pg-click</code></td></tr>
+<tr><td>1</td><td>Main DOM</td><td><code>#pg-main-click</code></td></tr>
+<tr><td>2</td><td>Shadow DOM (open)</td><td>shadow host <code>#pg-shadow-host</code> → <code>#pg-shadow-click</code></td></tr>
+<tr><td>3</td><td>iframe</td><td>frame <code>#pg-frame</code> → <code>#pg-iframe-click</code></td></tr>
+<tr><td>4</td><td>Nested iframe</td><td>frame <code>#pg-frame-outer</code> → frame <code>#pg-frame-inner</code> → <code>#pg-nested-click</code></td></tr>
+<tr><td>5</td><td>Shadow DOM inside an iframe</td><td>frame <code>#pg-frame-shadow</code> → shadow host <code>#pg-shadow-host</code> → <code>#pg-ifshadow-click</code></td></tr>
+<tr><td>6</td><td>iframe inside a shadow DOM</td><td>shadow host <code>#pg-shadow-frame-host</code> → frame <code>#pg-frame-in-shadow</code> → <code>#pg-shadowif-click</code></td></tr>
 </table>
 
 <table style="margin-top:8px">
-<tr><th>Action</th><th>Element ids (same in every context)</th></tr>
-<tr><td>Click</td><td><code>#pg-click</code> (click / double / right / middle), <code>#pg-hold</code> (click hold), result <code>#pg-held</code></td></tr>
-<tr><td>Enter text</td><td><code>#pg-text</code>, <code>#pg-area</code>, <code>#pg-editable</code>, always read-only <code>#pg-readonly</code>, always disabled <code>#pg-disabled-field</code></td></tr>
-<tr><td>Select option</td><td><code>#pg-select</code> (Bronze, Silver, Gold, Platinum Plus)</td></tr>
-<tr><td>Press key</td><td>form <code>#pg-form</code>, field <code>#pg-form-name</code></td></tr>
-<tr><td>Hover</td><td>menu <code>#pg-menu</code>, submenu items <code>#pg-menu-item</code> (Billing), <code>#pg-menu-item2</code></td></tr>
-<tr><td>Check</td><td><code>#pg-cb</code>; radio group <code>#pg-radios</code> (<code>#pg-r-s</code>, <code>#pg-r-m</code> checked, <code>#pg-r-l</code>); hidden styled box <code>#pg-cb-styled</code> + label <code>#pg-cb-styled-label</code></td></tr>
-<tr><td>Clear</td><td><code>#pg-clear</code> ("some text")</td></tr>
-<tr><td>Drag</td><td>card <code>#pg-card</code> → zone <code>#pg-zone</code>; slider handle <code>#pg-handle</code> (starts 150 px, <code>#pg-pos</code>)</td></tr>
-<tr><td>Scroll into view</td><td><code>#pg-far</code> inside scroll box <code>#pg-scrollbox</code></td></tr>
-<tr><td>Read by script</td><td><code>#pg-badge</code> color <code>rgb(220, 20, 60)</code></td></tr>
-<tr><td>Find image</td><td><code>#pg-img</code> = <code>img/target.png</code></td></tr>
-<tr><td>Upload</td><td>file input <code>#pg-file</code>; custom button <code>#pg-upload-btn</code> (opens a chooser); file to use <code>files/sample.txt</code></td></tr>
-<tr><td>Live state</td><td><code>#pg-state</code> (values of every field, for verify steps)</td></tr>
+<tr><th>Action</th><th>Element names (id = #pg-&lt;ctx&gt;-&lt;name&gt;, status = …-status)</th></tr>
+<tr><td>Click</td><td><code>click</code> (click / double / right / middle), <code>hold</code> (click hold), result <code>held</code></td></tr>
+<tr><td>Enter text</td><td><code>text</code>, <code>area</code>, <code>editable</code>, always read-only <code>readonly</code>, always disabled <code>disabled-field</code></td></tr>
+<tr><td>Select option</td><td><code>select</code> (Bronze, Silver, Gold, Platinum Plus)</td></tr>
+<tr><td>Press key</td><td>form <code>form</code>, field <code>form-name</code></td></tr>
+<tr><td>Hover</td><td>menu <code>menu</code>, submenu items <code>menu-item</code> (Billing), <code>menu-item2</code></td></tr>
+<tr><td>Check</td><td><code>cb</code>; radio group <code>radios</code> (<code>r-s</code>, <code>r-m</code> checked, <code>r-l</code>); hidden styled box <code>cb-styled</code> + label <code>cb-styled-label</code></td></tr>
+<tr><td>Clear</td><td><code>clear</code> ("some text")</td></tr>
+<tr><td>Drag</td><td>card <code>card</code> → zone <code>zone</code>; slider handle <code>handle</code> (starts 150 px, <code>pos</code>)</td></tr>
+<tr><td>Scroll into view</td><td><code>far</code> inside scroll box <code>scrollbox</code></td></tr>
+<tr><td>Read by script</td><td><code>badge</code> color <code>rgb(220, 20, 60)</code></td></tr>
+<tr><td>Find image</td><td><code>img</code> = <code>img/target.png</code></td></tr>
+<tr><td>Upload</td><td>file input <code>file</code>; custom button <code>upload-btn</code> (opens a chooser); file to use <code>files/sample.txt</code></td></tr>
+<tr><td>Live state</td><td><code>state</code> (values of every field, for verify steps)</td></tr>
 </table>
 
 <h2 id="ctx-main">1. Main DOM</h2><div id="pg-main"></div>

@@ -16,6 +16,8 @@
   .pg input[type=text],.pg textarea,.pg select{font:inherit;padding:5px 7px;border:1px solid #999;border-radius:5px;width:200px}
   .pg .counters{display:flex;flex-wrap:wrap;gap:6px 12px;background:#111;color:#ddd;padding:6px 10px;border-radius:6px;font:12px ui-monospace,monospace}
   .pg .counters b{color:#0f0}
+  .pg .it{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px;vertical-align:top}
+  .pg .st{font:11px ui-monospace,monospace;color:#0a4d1c;background:#eafbe6;border:1px solid #b5e3a8;border-radius:4px;padding:1px 6px;white-space:pre}
   .pg .state{font:12px ui-monospace,monospace;background:#f3f3f3;padding:6px;border-radius:5px;white-space:pre-wrap}
   .pg .log{background:#111;color:#ccc;font:11px ui-monospace,monospace;height:90px;overflow:auto;white-space:pre-wrap;padding:6px;border-radius:5px}
   .pg .menu{display:inline-block;position:relative;padding:6px 12px;background:#dde;border-radius:6px;cursor:default}
@@ -121,11 +123,28 @@
 
     function build() {
       mount.innerHTML = '<style>' + STYLE + '</style>' + HTML;
-      const q = s => mount.querySelector(s);
-      const counts = {};
+      // a status line under every element: its last event and how often it happened (e.g. "click x1")
+      mount.querySelectorAll('.w').forEach(w => {
+        const t = w.id ? w : w.querySelector('[id^="pg-"]'); if (!t) return;
+        const it = doc.createElement('span'); it.className = 'it'; w.parentNode.insertBefore(it, w); it.appendChild(w);
+        const st = doc.createElement('span'); st.className = 'st'; st.id = t.id + '-status'; st.textContent = '-'; it.appendChild(st);
+      });
+      // unique ids per context: #pg-click -> #pg-<ctx>-click (main, shadow, iframe, nested, ifshadow, shadowif)
+      const P = 'pg-' + ({ 'iframe-shadow': 'ifshadow', 'shadow-iframe': 'shadowif' }[ctx] || ctx) + '-';
+      mount.querySelectorAll('[id^="pg-"]').forEach(e => e.id = P + e.id.slice(3));
+      mount.querySelectorAll('label[for^="pg-"]').forEach(e => e.htmlFor = P + e.htmlFor.slice(3));
+      mount.querySelectorAll('input[type=radio]').forEach(e => e.name = P + 'size');
+      const q = s => mount.querySelector(s.replace(/#pg-/g, '#' + P));
+      const counts = {}, ecounts = {};
+      const ST = { click: 'click', dblclick: 'click', rightclick: 'click', middleclick: 'click', hold: 'hold', submit: 'form-name',
+                   hover: 'menu', 'menu-item': 'menu', drop: 'board', slider: 'track', 'far-visible': 'scrollbox',
+                   'image-click': 'img', 'upload-btn': 'upload-btn', 'file-set': 'file' };
+      const status = (key, ev) => { const k = key + '|' + ev; ecounts[k] = (ecounts[k] || 0) + 1;
+        const s = q('#pg-' + key + '-status'); if (s) s.textContent = ev + ' x' + ecounts[k]; };
       const log = m => { const l = q('#pg-log'); l.textContent += '[' + ((performance.now() - t0) / 1000).toFixed(1) + 's] ' + m + '\n'; l.scrollTop = l.scrollHeight; };
       const hit = (ev, extra) => {
         counts[ev] = (counts[ev] || 0) + 1; const c = q('#pg-count-' + ev); if (c) c.textContent = counts[ev];
+        status(hit.key || ST[ev], ev); hit.key = null;
         log(ev + (extra !== undefined ? ' : ' + extra : ''));
         if (window.PG_SERVER) fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
           body: JSON.stringify({ case: 'playground-' + ctx, ev: ev, extra: extra === undefined ? '' : String(extra) }) }).catch(() => {});
@@ -163,10 +182,16 @@
       // Upload
       q('#pg-file').onchange = () => hit('file-set', [...q('#pg-file').files].map(f => f.name).join(', '));
       q('#pg-upload-btn').onclick = () => { hit('upload-btn'); q('#pg-hidden-file').click(); };
-      q('#pg-hidden-file').onchange = () => hit('file-set', '(via button) ' + [...q('#pg-hidden-file').files].map(f => f.name).join(', '));
+      q('#pg-hidden-file').onchange = () => (hit.key = 'upload-btn', hit('file-set', '(via button) ' + [...q('#pg-hidden-file').files].map(f => f.name).join(', ')));
       // Live state
       setInterval(() => {
-        const r = [...mount.querySelectorAll('input[name=pg-size]')].find(i => i.checked);
+        const r = [...mount.querySelectorAll('input[type=radio]')].find(i => i.checked);
+        const sv = (k, v) => { const s = q('#pg-' + k + '-status'); if (s) s.textContent = v; };
+        sv('text', 'value "' + q('#pg-text').value + '"'); sv('area', 'value "' + q('#pg-area').value.replace(/\n/g, '\\n') + '"');
+        sv('editable', 'text "' + q('#pg-editable').textContent + '"'); sv('select', 'selected ' + q('#pg-select').options[q('#pg-select').selectedIndex].text);
+        sv('cb', q('#pg-cb').checked ? 'checked' : 'unchecked'); sv('radios', 'selected ' + (r ? r.value.toUpperCase() : '-'));
+        sv('cb-styled', q('#pg-cb-styled').checked ? 'checked' : 'unchecked'); sv('clear', 'value "' + q('#pg-clear').value + '"');
+        sv('badge', 'color ' + getComputedStyle(q('#pg-badge')).color);
         q('#pg-state').textContent =
           'text="' + q('#pg-text').value + '"  area="' + q('#pg-area').value + '"  editable="' + q('#pg-editable').textContent + '"\n' +
           'select=' + q('#pg-select').options[q('#pg-select').selectedIndex].text + '  form-name="' + q('#pg-form-name').value + '"  clear="' + q('#pg-clear').value + '"\n' +
