@@ -1,0 +1,87 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Smart Execution playground</title><style>
+body{font:14px/1.45 -apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f4f5f7;color:#1d1d1f}
+header{background:#1f2937;color:#fff;padding:10px 18px;display:flex;gap:16px;align-items:center;position:sticky;top:0;z-index:100}
+header a{color:#9ecbff}main{padding:16px;max-width:1150px}
+h2{font-size:17px;margin:26px 0 6px;padding-top:6px;border-top:3px solid #264653}
+table{border-collapse:collapse;background:#fff;width:100%}td,th{border:1px solid #ddd;padding:5px 8px;font-size:12.5px;text-align:left;vertical-align:top}
+th{background:#eee}code{background:#eef;padding:1px 4px;border-radius:3px}
+iframe{width:100%;border:2px solid #2a9d8f;border-radius:8px;background:#fff}
+.ctxnote{font-size:12.5px;color:#444;margin:0 0 6px}
+.conds a{margin-right:10px}
+</style></head><body>
+<header><b>Smart Execution playground – all actions, DOM + shadow DOM + iframes</b></header>
+<main>
+<p>Every action's elements, repeated in 6 contexts. The <b>same element ids</b> are used in every context (e.g. <code>#pg-click</code>); only the way you reach them changes.
+Counters and a log are shown in each context.</p>
+<p class="conds"><b>Condition</b> (applies to every context):
+<a href="?">none</a>
+<a href="?cond=overlay&t=13">overlay until 13 s</a>
+<a href="?cond=disabled&t=13">disabled until 13 s</a>
+<a href="?cond=hidden&t=13">hidden until 13 s</a>
+<a href="?cond=late&t=13">elements appear at 13 s</a>
+<a href="?cond=overlay&t=999">overlay forever</a>
+<a href="?cond=hidden&t=999">hidden forever</a>
+— current: <code id="cur"></code></p>
+
+<table>
+<tr><th>#</th><th>Context</th><th>How to reach the element (e.g. Click button)</th></tr>
+<tr><td>1</td><td>Main DOM</td><td><code>#pg-click</code></td></tr>
+<tr><td>2</td><td>Shadow DOM (open)</td><td>shadow host <code>#pg-shadow-host</code> → <code>#pg-click</code></td></tr>
+<tr><td>3</td><td>iframe</td><td>frame <code>#pg-frame</code> → <code>#pg-click</code></td></tr>
+<tr><td>4</td><td>Nested iframe</td><td>frame <code>#pg-frame-outer</code> → frame <code>#pg-frame-inner</code> → <code>#pg-click</code></td></tr>
+<tr><td>5</td><td>Shadow DOM inside an iframe</td><td>frame <code>#pg-frame-shadow</code> → shadow host <code>#pg-shadow-host</code> → <code>#pg-click</code></td></tr>
+<tr><td>6</td><td>iframe inside a shadow DOM</td><td>shadow host <code>#pg-shadow-frame-host</code> → frame <code>#pg-frame-in-shadow</code> → <code>#pg-click</code></td></tr>
+</table>
+
+<table style="margin-top:8px">
+<tr><th>Action</th><th>Element ids (same in every context)</th></tr>
+<tr><td>Click</td><td><code>#pg-click</code> (click / double / right / middle), <code>#pg-hold</code> (click hold), result <code>#pg-held</code></td></tr>
+<tr><td>Enter text</td><td><code>#pg-text</code>, <code>#pg-area</code>, <code>#pg-editable</code>, always read-only <code>#pg-readonly</code>, always disabled <code>#pg-disabled-field</code></td></tr>
+<tr><td>Select option</td><td><code>#pg-select</code> (Bronze, Silver, Gold, Platinum Plus)</td></tr>
+<tr><td>Press key</td><td>form <code>#pg-form</code>, field <code>#pg-form-name</code></td></tr>
+<tr><td>Hover</td><td>menu <code>#pg-menu</code>, submenu items <code>#pg-menu-item</code> (Billing), <code>#pg-menu-item2</code></td></tr>
+<tr><td>Check</td><td><code>#pg-cb</code>; radio group <code>#pg-radios</code> (<code>#pg-r-s</code>, <code>#pg-r-m</code> checked, <code>#pg-r-l</code>); hidden styled box <code>#pg-cb-styled</code> + label <code>#pg-cb-styled-label</code></td></tr>
+<tr><td>Clear</td><td><code>#pg-clear</code> ("some text")</td></tr>
+<tr><td>Drag</td><td>card <code>#pg-card</code> → zone <code>#pg-zone</code>; slider handle <code>#pg-handle</code> (starts 150 px, <code>#pg-pos</code>)</td></tr>
+<tr><td>Scroll into view</td><td><code>#pg-far</code> inside scroll box <code>#pg-scrollbox</code></td></tr>
+<tr><td>Read by script</td><td><code>#pg-badge</code> color <code>rgb(220, 20, 60)</code></td></tr>
+<tr><td>Find image</td><td><code>#pg-img</code> = <code>img/target.png</code></td></tr>
+<tr><td>Upload</td><td>file input <code>#pg-file</code>; custom button <code>#pg-upload-btn</code> (opens a chooser); file to use <code>files/sample.txt</code></td></tr>
+<tr><td>Live state</td><td><code>#pg-state</code> (values of every field, for verify steps)</td></tr>
+</table>
+
+<h2 id="ctx-main">1. Main DOM</h2><div id="pg-main"></div>
+
+<h2 id="ctx-shadow">2. Shadow DOM (open) — host #pg-shadow-host</h2><div id="pg-shadow-host"></div>
+
+<h2 id="ctx-iframe">3. iframe — #pg-frame</h2>
+<iframe id="pg-frame" name="pg-frame" src="frame.html?ctx=iframe" style="height:1380px"></iframe>
+
+<h2 id="ctx-nested">4. Nested iframe — #pg-frame-outer → #pg-frame-inner</h2>
+<iframe id="pg-frame-outer" name="pg-frame-outer" src="frame.html?ctx=outer&nest=1" style="height:1460px"></iframe>
+
+<h2 id="ctx-iframe-shadow">5. Shadow DOM inside an iframe — #pg-frame-shadow → #pg-shadow-host</h2>
+<iframe id="pg-frame-shadow" name="pg-frame-shadow" src="frame.html?ctx=iframe-shadow&shadow=1" style="height:1380px"></iframe>
+
+<h2 id="ctx-shadow-iframe">6. iframe inside a shadow DOM — #pg-shadow-frame-host → #pg-frame-in-shadow</h2><div id="pg-shadow-frame-host"></div>
+
+<script src="widgets.js"></script>
+<script>
+document.getElementById('cur').textContent = location.search || '(none)';
+pgBuild(document.getElementById('pg-main'), 'main');
+(function () {
+  const sr = document.getElementById('pg-shadow-host').attachShadow({ mode: 'open' });
+  const m = document.createElement('div'); sr.appendChild(m); pgBuild(m, 'shadow');
+  const sr2 = document.getElementById('pg-shadow-frame-host').attachShadow({ mode: 'open' });
+  sr2.innerHTML = '<iframe id="pg-frame-in-shadow" name="pg-frame-in-shadow" src="frame.html?ctx=shadow-iframe" ' +
+                  'style="width:100%;height:1380px;border:2px solid #e76f51;border-radius:8px;background:#fff"></iframe>';
+})();
+</script>
+<script>
+(function(){ const p=new URLSearchParams(location.search); const keep=['cond','t'].filter(k=>p.has(k)).map(k=>k+'='+encodeURIComponent(p.get(k))).join('&');
+  if(!keep) return; const fix=f=>{ f.src=f.getAttribute('src').replace('frame.html?','frame.html?'+keep+'&'); };
+  document.querySelectorAll('iframe').forEach(fix);
+  fix(document.getElementById('pg-shadow-frame-host').shadowRoot.getElementById('pg-frame-in-shadow'));
+})();
+</script>
+</main></body></html>

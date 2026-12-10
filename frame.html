@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>playground frame</title></head>
+<body style="margin:6px;background:#fbfbfb"><div id="root"></div><script src="widgets.js"></script><script>
+(function(){
+  const p = new URLSearchParams(location.search), ctx = p.get('ctx') || 'iframe';
+  const keep = ['cond','t'].filter(k => p.has(k)).map(k => k + '=' + encodeURIComponent(p.get(k))).join('&');
+  const root = document.getElementById('root'); document.title = 'playground frame: ' + ctx;
+  if (p.get('nest')) {
+    root.innerHTML = '<p style="font:12px sans-serif;margin:4px">outer frame (#pg-frame-outer) — the elements are in the inner frame below</p>' +
+      '<iframe id="pg-frame-inner" name="pg-frame-inner" src="frame.html?' + (keep ? keep + '&' : '') + 'ctx=nested" style="width:100%;height:1390px;border:2px dashed #264653;border-radius:6px"></iframe>';
+  } else if (p.get('shadow')) {
+    root.innerHTML = '<div id="pg-shadow-host"></div>';
+    const sr = document.getElementById('pg-shadow-host').attachShadow({mode:'open'});
+    const m = document.createElement('div'); sr.appendChild(m); pgBuild(m, ctx);
+  } else {
+    root.innerHTML = '<div id="pg-mount"></div>'; pgBuild(document.getElementById('pg-mount'), ctx);
+  }
+})();
+</script></body></html>
